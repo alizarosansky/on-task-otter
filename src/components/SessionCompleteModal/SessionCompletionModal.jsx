@@ -3,7 +3,7 @@ import Modal from "../Modal/Modal";
 import RichText from "../Text/RichText";
 import { useTranslation } from "../../i18n";
 
-const CompletionModal = ({ equipped, showComplete, duration, isTimerAlertPlaying, onClose, onSilenceAlert }) => {
+const CompletionModal = ({ equipped, showComplete, duration, starsEarned = 0, isTimerAlertPlaying, onClose, onSilenceAlert }) => {
   const { t } = useTranslation();
 
   return (
@@ -34,6 +34,12 @@ const CompletionModal = ({ equipped, showComplete, duration, isTimerAlertPlaying
         <p>
           <RichText textKey="complete.body" values={{ duration }} />
         </p>
+
+        {starsEarned > 0 && (
+          <p className="completion-stars-badge">
+            ★ +{starsEarned} {t("house.stars")}
+          </p>
+        )}
 
         <div className="completion-actions">
           {isTimerAlertPlaying && (

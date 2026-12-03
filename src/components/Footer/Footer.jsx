@@ -1,4 +1,3 @@
-import teacherDevLogo from "../../assets/teacher-dev-logo.svg";
 import Link from "../Link/Link";
 import { useTranslation } from "../../i18n";
 
@@ -7,15 +6,9 @@ const Footer = () => {
 
   return (
   <footer className="site-footer">
-    <a
-      className="teacher-dev-credit"
-      href="https://teacher.dev"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <img src={teacherDevLogo} alt="" />
+    <span className="teacher-dev-credit">
       {t("footer.builtBy")}
-    </a>
+    </span>
     <Link href="/about">{t("footer.about")}</Link>
     <Link href="/privacy">{t("footer.privacy")}</Link>
   </footer>

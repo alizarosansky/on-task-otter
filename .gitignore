@@ -23,3 +23,6 @@ pocketbase
 pb_data/
 pb_backups/
 pb_hooks/
+
+# Automatic local classroom saves and daily backups
+saves/

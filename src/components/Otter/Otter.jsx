@@ -2,7 +2,7 @@ import { useTranslation } from "../../i18n";
 import { slotOf } from "../../data/accessories";
 import { accessoryArt } from "./AccessoryArt";
 
-// Gray outlines that show where a hat or glasses would go while dressing up.
+// Gray outlines that show where a hat, glasses, outfit or held item go while dressing up.
 const slotOutlines = {
   hat: <path d="M68 45 C66 21 86 8 110 8 C134 8 154 21 152 45Z" />,
   glasses: (
@@ -12,6 +12,8 @@ const slotOutlines = {
       <path d="M103 87 C109 84 115 84 121 86" />
     </>
   ),
+  outfit: <path d="M64 139 C86 146 134 146 156 139 C163 155 163 177 157 190 C135 198 85 198 63 190 C57 177 57 155 64 139Z" />,
+  held: <circle cx="179" cy="144" r="22" />,
 };
 
 // While a session runs the otter writes at its desk; while it is paused the
@@ -60,6 +62,11 @@ const Otter = ({ equipped, isCelebrating, isFocusing, isAtDesk = isFocusing, noi
           <ellipse className="otter-belly" cx="110" cy="161" rx="38" ry="32" />
           <path className="otter-belly-shade" d="M74 170 C81 186 96 193 110 193 C124 193 139 186 146 170 C137 182 124 187 110 187 C96 187 83 182 74 170Z" />
           <path className="otter-belly-shine" d="M86 154 C85 146 90 139 97 136 C94 141 92 147 92 154 C91 159 86 159 86 154Z" />
+          {(() => {
+            const wornOutfit = equipped.find((id) => slotOf(id) === "outfit");
+            if (wornOutfit && accessoryArt[wornOutfit]) return <g className="otter-outfit">{accessoryArt[wornOutfit].art}</g>;
+            return showAccessorySlots && <g className="accessory-placeholder">{slotOutlines.outfit}</g>;
+          })()}
           <ellipse className="otter-ear-inner" cx="58" cy="44" rx="8" ry="8.5" />
           <ellipse className="otter-ear-inner" cx="162" cy="44" rx="8" ry="8.5" />
           <g className="otter-face">
@@ -122,9 +129,9 @@ const Otter = ({ equipped, isCelebrating, isFocusing, isAtDesk = isFocusing, noi
               <path className="otter-toes" d="M174.5 105 L176.5 101.5 M180 108 L182 104.5" />
             </g>
           </g>
-          {["glasses", "hat"].map((slot) => {
+          {["glasses", "hat", "held"].map((slot) => {
             const worn = equipped.find((id) => slotOf(id) === slot);
-            if (worn) return <g key={slot}>{accessoryArt[worn].art}</g>;
+            if (worn && accessoryArt[worn]) return <g key={slot}>{accessoryArt[worn].art}</g>;
             return showAccessorySlots && <g key={slot} className="accessory-placeholder">{slotOutlines[slot]}</g>;
           })}
           <g className="focus-workspace">

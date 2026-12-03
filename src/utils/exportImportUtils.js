@@ -53,7 +53,12 @@ const isValidSettings = (settings, validIds) =>
     settings.soundThresholds.independent <= MAX_SOUND_THRESHOLD &&
     Number.isFinite(settings.soundThresholds.partner) &&
     settings.soundThresholds.partner >= MIN_SOUND_THRESHOLD &&
-    settings.soundThresholds.partner <= MAX_SOUND_THRESHOLD
+    settings.soundThresholds.partner <= MAX_SOUND_THRESHOLD &&
+    (settings.soundThresholds.group === undefined || (
+      Number.isFinite(settings.soundThresholds.group) &&
+      settings.soundThresholds.group >= MIN_SOUND_THRESHOLD &&
+      settings.soundThresholds.group <= MAX_SOUND_THRESHOLD
+    ))
   )) &&
   (settings.favoriteSessions === undefined || (
     Array.isArray(settings.favoriteSessions) &&

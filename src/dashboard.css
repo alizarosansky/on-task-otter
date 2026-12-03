@@ -247,6 +247,10 @@ legend { font-size: .88rem; font-weight: 700; margin-bottom: 10px; }
 .accessory-price-spot:hover span::after, .accessory-price-spot[aria-expanded="true"] span::after { border-color: #526a63; }
 .accessory-slot-hat { left: 84px; top: 36px; --reach: 46px; --tag-y: 16px; }
 .accessory-slot-glasses { left: 85px; top: 97px; --reach: 54px; --tag-y: 25px; }
+.accessory-slot-outfit { left: 84px; top: 156px; --reach: 54px; --tag-y: 25px; }
+.accessory-slot-held { left: 158px; top: 138px; --reach: 32px; --tag-y: 25px; }
+.accessory-slot-held span { left: calc(100% + var(--reach)); right: auto; }
+.accessory-slot-held span::after { left: auto; right: calc(100% + 2px); }
 .scene-purchase-card { background: #fffaf0; border: 2px solid #526a63; border-radius: 16px; box-shadow: 0 10px 28px rgba(37, 67, 61, .24); display: grid; align-items: center; gap: 8px 10px; grid-template-columns: 48px 1fr; max-width: 250px; padding: 11px; position: absolute; width: max-content; z-index: 25; }
 /* A small tail points the card at the object it is selling. */
 .scene-purchase-card::after { background: inherit; border: inherit; border-width: 0 2px 2px 0; content: ""; height: 12px; left: calc(50% + var(--arrow-shift, 0px) - 6px); position: absolute; width: 12px; }
@@ -259,9 +263,9 @@ legend { font-size: .88rem; font-weight: 700; margin-bottom: 10px; }
 .scene-purchase-button { background: #25433d; border: 0; border-radius: 999px; color: #fffaf0; cursor: pointer; font-size: .9rem; font-weight: 700; grid-column: 1 / -1; padding: 9px 14px; transition: background .15s; width: 100%; }
 .scene-purchase-button:hover:not(:disabled) { background: #39675b; }
 .scene-purchase-button:disabled { background: #e4dfd4; color: #858a86; cursor: not-allowed; }
-.wardrobe-card { grid-template-columns: 1fr; max-width: calc(100% - 16px); width: 330px; }
+.wardrobe-card { grid-template-columns: 1fr; max-width: calc(100% - 16px); width: 356px; }
 .wardrobe-card h3 { margin: 0; }
-.wardrobe-choices { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+.wardrobe-choices { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); max-height: 215px; overflow-y: auto; padding-right: 2px; }
 .wardrobe-choice { align-items: center; background: #f3ead8; border: 2px solid transparent; border-radius: 12px; color: #40514c; cursor: pointer; display: grid; gap: 3px; justify-items: center; padding: 7px 3px 4px; }
 .wardrobe-choice:hover { border-color: #c9c2b2; }
 .wardrobe-choice[aria-pressed="true"] { background: #fff; border-color: #25433d; }
@@ -973,4 +977,65 @@ legend { font-size: .88rem; font-weight: 700; margin-bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .settings-backdrop, .settings-sidebar { animation: none; }
+}
+
+/* Automatic local disk save indicator and daily backups */
+.local-save-status { align-items: center; background: #edf3e9; border-radius: 10px; color: #2b5443; display: inline-flex; font-size: .84rem; font-weight: 700; gap: 8px; padding: 7px 11px; }
+.local-save-status.status-saving { background: #f9f0d8; color: #6c4f1c; }
+.local-save-status.status-offline { background: #f4eee3; color: #60756e; }
+.local-save-dot { background: #4f9468; border-radius: 50%; display: inline-block; flex: 0 0 auto; height: 9px; width: 9px; }
+.local-save-status.status-saving .local-save-dot { background: #d99a2b; }
+.local-save-status.status-offline .local-save-dot { background: #93a39d; }
+.daily-backups { display: grid; gap: 8px; margin-top: 8px; width: 100%; }
+.daily-backups h4 { color: #25433d; font-size: .88rem; margin: 0; }
+.daily-backups-hint { color: #60756e; font-size: .82rem; line-height: 1.4; margin: 0; }
+.daily-backups-list { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.daily-backup-row { align-items: center; background: #f4eee3; border-radius: 10px; display: flex; gap: 8px; justify-content: space-between; padding: 8px 10px; }
+.daily-backup-row b { color: #25433d; display: block; font-size: .84rem; }
+.daily-backup-row small { color: #60756e; display: block; font-size: .78rem; }
+.daily-backup-confirm { display: flex; gap: 6px; }
+
+/* Live volume slider & mode controls inside SoundPanel and LaunchBar */
+.launch-volume-slider { min-width: 145px; }
+.launch-volume-slider input[type="range"] { accent-color: #3f6f61; cursor: pointer; width: 100%; }
+.live-sound-controls { display: grid; gap: 7px; margin-top: 8px; }
+.live-sound-modes { display: flex; flex-wrap: wrap; gap: 4px; }
+.live-sound-modes button { background: #f4eee3; border: 1px solid #d7cec0; border-radius: 999px; color: #3d564e; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 700; padding: 4px 8px; }
+.live-sound-modes button:hover { background: #e8dfd0; }
+.live-sound-modes button.selected { background: #2f6052; border-color: #2f6052; color: #fffaf0; }
+.live-sound-slider { color: #4a635b; display: grid; font-size: .75rem; font-weight: 700; gap: 3px; }
+.live-sound-slider input[type="range"] { accent-color: #2f6052; cursor: pointer; margin: 0; width: 100%; }
+
+/* Teacher press-and-hold check-in button & partial star collection */
+.teacher-hold-button { overflow: hidden; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+.teacher-hold-fill { background: rgba(255, 232, 163, .38); inset: 0; pointer-events: none; position: absolute; transform-origin: left center; }
+.teacher-hold-label { align-items: center; display: inline-flex; gap: 7px; position: relative; z-index: 1; }
+.timer-earned-so-far { color: #9c6b16; font-size: .82rem; font-weight: 700; margin: 2px 0 4px; }
+.scene-timer-collect { background: #f8e9c4; border: 1px solid #d9b566; border-radius: 999px; color: #5b3f0c; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 800; padding: 8px 12px; white-space: nowrap; }
+.scene-timer-collect:hover { background: #f2dc9f; }
+.completion-stars-badge { background: #f8e9c4; border-radius: 999px; color: #5b3f0c; display: inline-block; font-size: 1.05rem; font-weight: 800; margin: 4px auto 10px; padding: 6px 16px; }
+
+/* Teacher-toggled Jewish holiday packs in Settings */
+.holiday-toggle-list { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; width: 100%; }
+.holiday-toggle-row { align-items: flex-start; background: #f4eee3; border: 1.5px solid transparent; border-radius: 12px; cursor: pointer; display: flex; gap: 10px; padding: 9px 11px; transition: background .15s, border-color .15s; }
+.holiday-toggle-row:hover { background: #ede4d4; }
+.holiday-toggle-row.is-enabled { background: #edf3e9; border-color: #7ca88d; }
+.holiday-toggle-row input { accent-color: #2f6052; height: 18px; margin-top: 2px; width: 18px; }
+.holiday-toggle-icon { font-size: 1.25rem; line-height: 1.2; }
+.holiday-toggle-text { display: grid; gap: 2px; }
+.holiday-toggle-text b { color: #25433d; font-size: .9rem; }
+.holiday-toggle-text small { color: #60756e; font-size: .78rem; line-height: 1.35; }
+
+/* Gentle swimming bob for collectible fish inside the aquarium */
+@keyframes fish-swim {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -3px); }
+}
+.room-item-goldfish:not(.room-item-placeholder) img { animation: fish-swim 4.2s ease-in-out infinite; }
+.room-item-clownfish:not(.room-item-placeholder) img { animation: fish-swim 3.6s ease-in-out -.8s infinite; }
+.room-item-blue-tang:not(.room-item-placeholder) img { animation: fish-swim 4.6s ease-in-out -1.5s infinite; }
+.room-item-seahorse:not(.room-item-placeholder) img { animation: fish-swim 3.9s ease-in-out -2.1s infinite; }
+.room-item-jellyfish:not(.room-item-placeholder) img { animation: fish-swim 4.8s ease-in-out -.4s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .room-item-goldfish img, .room-item-clownfish img, .room-item-blue-tang img, .room-item-seahorse img, .room-item-jellyfish img { animation: none; }
 }

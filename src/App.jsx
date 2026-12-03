@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import { accessories, accessorySlots, toggleWorn } from "./data/accessories";
 import { activities, soundThresholdOf } from "./data/activities";
 import { hasSupport, houseItems, houseRooms } from "./data/houseItems";
+import { DEFAULT_ENABLED_HOLIDAYS, holidayPacks, isItemActiveForHolidays, normalizeEnabledHolidays } from "./data/seasons";
 import { DEFAULT_STARS_PER_MINUTE, starsPerMinuteOf } from "./data/stars";
 import { useLocalStorage } from "./hooks/useLocalStorage";
+import { useLocalDiskSync } from "./hooks/useLocalDiskSync";
 import { useClassList } from "./hooks/useClassList";
 import { useMicrophone } from "./hooks/useMicrophone";
 import { useRoomMonitor } from "./hooks/useRoomMonitor";
@@ -47,9 +49,11 @@ const Classroom = () => {
     soundThresholds: {
       independent: activities.independent.threshold,
       partner: activities.partner.threshold,
+      group: activities.group.threshold,
     },
     trackSound: true,
     starsPerMinute: DEFAULT_STARS_PER_MINUTE,
+    enabledHolidays: DEFAULT_ENABLED_HOLIDAYS,
   });
   // Each class earns its own stars and keeps its own otter, with its own name,
   // outfit and rooms.
@@ -77,14 +81,17 @@ const Classroom = () => {
     soundThresholds: savedSoundThresholds = {},
     trackSound = true,
     starsPerMinute: savedStarsPerMinute,
+    enabledHolidays: savedEnabledHolidays,
   } = settings;
   const activity = activities[savedActivity] ? savedActivity : "partner";
   const favoriteSessions = Array.isArray(savedFavoriteSessions) ? savedFavoriteSessions : [];
   const soundThresholds = {
     independent: soundThresholdOf(savedSoundThresholds.independent, "independent"),
     partner: soundThresholdOf(savedSoundThresholds.partner, "partner"),
+    group: soundThresholdOf(savedSoundThresholds.group, "group"),
   };
   const starsPerMinute = starsPerMinuteOf(savedStarsPerMinute);
+  const enabledHolidays = normalizeEnabledHolidays(savedEnabledHolidays);
   const { stars } = progressData;
   const { unlocked, equipped } = rewardData;
   const { activeRoom, houseItemsOwned } = houseData;
@@ -112,6 +119,7 @@ const Classroom = () => {
     soundThresholds: {
       independent: soundThresholdOf(current.soundThresholds?.independent, "independent"),
       partner: soundThresholdOf(current.soundThresholds?.partner, "partner"),
+      group: soundThresholdOf(current.soundThresholds?.group, "group"),
       [activityId]: value,
     },
   }));
@@ -125,6 +133,14 @@ const Classroom = () => {
     ...current,
     starsPerMinute: starsPerMinuteOf(value),
   }));
+
+  const toggleHoliday = (packId) => setSettings((current) => {
+    const active = normalizeEnabledHolidays(current.enabledHolidays);
+    const next = active.includes(packId)
+      ? active.filter((id) => id !== packId)
+      : [...active, packId];
+    return { ...current, enabledHolidays: next };
+  });
 
   /** A preset is a named snapshot of the session settings as they are now. */
   const presetFromSettings = (current, name, display) => ({
@@ -223,6 +239,7 @@ const Classroom = () => {
 
   // temporary session state
   const [showComplete, setShowComplete] = useState(false);
+  const [lastCompletion, setLastCompletion] = useState(null);
   const [showExportImport, setShowExportImport] = useState(false);
   const [showClearData, setShowClearData] = useState(false);
   const [showClasses, setShowClasses] = useState(false);
@@ -306,14 +323,11 @@ const Classroom = () => {
     timer.reset();
   };
 
-  useEffect(() => {
-    if (!timer.isComplete) {
-      recordedCompletion.current = false;
-      return;
-    }
-    if (recordedCompletion.current) return;
-    recordedCompletion.current = true;
-    const completedMinutes = timer.durationSeconds / 60;
+  const elapsedOnTaskSeconds = Math.max(0, timer.durationSeconds - timer.secondsRemaining);
+  const earnedMinutesSoFar = Math.floor(elapsedOnTaskSeconds / 60);
+  const earnedStarsSoFar = earnedMinutesSoFar * starsPerMinute;
+
+  const awardSessionStars = (completedMinutes) => {
     const starsEarned = completedMinutes * starsPerMinute;
     const completedSession = {
       id: Date.now(),
@@ -326,9 +340,31 @@ const Classroom = () => {
     setTotalStars((value) => value + starsEarned);
     setCompletedSessions((value) => value + 1);
     setHistory((sessions) => [completedSession, ...sessions]);
+    setLastCompletion({ minutes: completedMinutes, starsEarned });
     stopTimerAlert.current = playTimerCompleteAlert();
     setIsTimerAlertPlaying(true);
     setShowComplete(true);
+  };
+
+  const finishSessionEarly = () => {
+    microphone.stop();
+    setNeedsTeacherResume(false);
+    const minutesToAward = Math.floor(Math.max(0, timer.durationSeconds - timer.secondsRemaining) / 60);
+    timer.reset();
+    if (minutesToAward >= 1) {
+      awardSessionStars(minutesToAward);
+    }
+  };
+
+  useEffect(() => {
+    if (!timer.isComplete) {
+      recordedCompletion.current = false;
+      return;
+    }
+    if (recordedCompletion.current) return;
+    recordedCompletion.current = true;
+    const completedMinutes = timer.durationSeconds / 60;
+    awardSessionStars(completedMinutes);
   }, [activity, setCompletedSessions, setHistory, setStars, setTotalStars, starsPerMinute, timer.durationSeconds, timer.isComplete]);
 
   const silenceTimerAlert = () => {
@@ -465,8 +501,17 @@ const Classroom = () => {
     }));
   };
 
+  const visibleHouseItems = houseItems.filter(
+    (item) => isPreviewing || isItemActiveForHolidays(item, enabledHolidays)
+  );
+  const visibleAccessories = accessories.filter(
+    (item) => isPreviewing || isItemActiveForHolidays(item, enabledHolidays)
+  );
+  const visibleAccessoryIds = new Set(visibleAccessories.map((item) => item.id));
+  const activeEquipped = shownEquipped.filter((id) => visibleAccessoryIds.has(id));
+
   const activeRoomDetails = houseRooms.find((room) => room.id === shownActiveRoom);
-  const roomDecorations = houseItems.filter(
+  const roomDecorations = visibleHouseItems.filter(
     (item) => item.room === shownActiveRoom && shownHouseItemsOwned.includes(item.id)
   );
 
@@ -484,6 +529,7 @@ const Classroom = () => {
     deleteFavoriteSession,
     trackSound,
     setTrackSound,
+    soundThresholds,
     setSoundThreshold,
     startSession: ({ minutes, activity: nextActivity, trackSound: shouldTrackSound, soundThreshold }) => {
       if (Number.isFinite(soundThreshold)) setSoundThreshold(nextActivity, soundThreshold);
@@ -494,6 +540,19 @@ const Classroom = () => {
       setTrackSound(shouldTrackSound);
       timer.toggle();
     },
+  };
+
+  const switchLiveSoundMode = (nextMode) => {
+    if (nextMode === "off") {
+      setTrackSound(false);
+      microphone.stop();
+      return;
+    }
+    if (activities[nextMode]) {
+      setActivity(nextMode);
+      setTrackSound(true);
+      if (microphone.status !== "on") microphone.start();
+    }
   };
 
   const noise = {
@@ -508,6 +567,7 @@ const Classroom = () => {
     trackSound,
     setTrackSound,
     setSoundThreshold,
+    switchLiveSoundMode,
     isTooLoud,
   };
 
@@ -519,13 +579,16 @@ const Classroom = () => {
     needsTeacherResume,
     resumeAfterNoise,
     resetTimer,
+    earnedStarsSoFar,
+    earnedMinutesSoFar,
+    finishSessionEarly,
   };
 
   const rewards = {
     stars,
-    accessories,
+    accessories: visibleAccessories,
     unlocked: shownUnlocked,
-    equipped: shownEquipped,
+    equipped: activeEquipped,
     buyOrEquip: wearOrBuyAccessory,
     isPreviewing,
   };
@@ -539,10 +602,10 @@ const Classroom = () => {
     setActiveRoom: chooseRoom,
     activeRoomDetails,
     roomDecorations,
-    houseItems,
+    houseItems: visibleHouseItems,
     houseItemsOwned: shownHouseItemsOwned,
     buyHouseItem: placeOrBuyHouseItem,
-    equipped: shownEquipped,
+    equipped: activeEquipped,
     isPreviewing,
     isCelebrating: showComplete,
     isFocusing: appMode === "focus" && timer.isRunning,
@@ -564,10 +627,14 @@ const Classroom = () => {
       soundThresholds,
       trackSound,
       starsPerMinute,
+      enabledHolidays,
     },
     // The save file carries every class, not only the one on screen.
     onTaskOtterClasses: classes.classList,
   };
+
+  // Automatically save classroom progress to disk + daily snapshots.
+  const localSync = useLocalDiskSync(classroomData);
 
   // A session belongs to the class that started it, so switching classes
   // starts the next one fresh.
@@ -605,6 +672,10 @@ const Classroom = () => {
     sessionMinutes: timer.durationSeconds / 60,
     openSaveFile: () => setShowExportImport(true),
     openStarAdjustment: () => setShowStarAdjustment(true),
+    localSync,
+    holidayPacks,
+    enabledHolidays,
+    toggleHoliday,
   };
 
   const isLaunching = appMode === "focus" && !hasSessionStarted;
@@ -635,12 +706,13 @@ const Classroom = () => {
 
   const completionModal = (
     <SessionCompletionModal
-      equipped={shownEquipped}
+      equipped={activeEquipped}
       showComplete={showComplete}
       isTimerAlertPlaying={isTimerAlertPlaying}
       onClose={closeCompletionModal}
       onSilenceAlert={silenceTimerAlert}
-      duration={t("complete.duration", { minutes: timer.durationSeconds / 60 })}
+      starsEarned={lastCompletion?.starsEarned ?? 0}
+      duration={t("complete.duration", { minutes: lastCompletion?.minutes ?? (timer.durationSeconds / 60) })}
     />
   );
 

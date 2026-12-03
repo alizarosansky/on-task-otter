@@ -6,6 +6,10 @@ const layouts = {
     'family-photo': [19, 65, 10], 'tea-table': [13, 3, 22, 4], 'rainbow-rug': [15, 3, 44, 0],
     'book-nook': [55.5, 23, 17], 'record-player': [57.5, 56, 13, 3], 'window-curtains': [72, 49, 25],
     'leafy-plant': [85.5, 21, 12],
+    'menorah': [77, 49.5, 13, 3], 'hanukkah-banner': [35, 76, 26, 2], 'afikoman-bag': [43, 5, 10, 4],
+    'cozy-sukkah': [67, 19, 24, 2],
+    'aquarium': [38.5, 21, 16.5, 2], 'goldfish': [40.5, 31.5, 4.4, 3], 'clownfish': [48.5, 34, 4.4, 3],
+    'blue-tang': [44.2, 35.5, 4.4, 3], 'jellyfish': [49.8, 29, 3.8, 3], 'seahorse': [40.8, 36, 3.3, 3],
   },
   bedroom: {
     'cozy-bed': [48, 18, 34, 2], 'star-rug': [19, 3, 47, 0], 'nightstand': [79.5, 21, 12],
@@ -18,6 +22,9 @@ const layouts = {
     'herb-garden': [86.1, 47.2, 8, 3], 'recipe-board': [42.8, 58.2, 10], 'happy-toaster': [16.1, 47.2, 9, 3],
     'cake-stand': [11.1, 31, 9, 3], 'dining-table': [62.9, 3, 31], 'place-settings': [79, 27, 10, 4],
     'kitchen-utensils': [32.3, 58.6, 9], 'dinner-feast': [66.5, 27.3, 10, 3],
+    'sufganiyot-plate': [23.5, 47.2, 9, 3], 'seder-plate': [46.5, 46.5, 11.5, 3], 'elijah-cup': [59, 46.5, 6, 3],
+    'shabbat-candles': [75.5, 47.2, 8.5, 3], 'braided-challah': [64.5, 47.2, 10.5, 3],
+    'hamantaschen-plate': [36.5, 47.2, 9.5, 3], 'apples-honey': [52.5, 47.2, 9.5, 3],
   },
   bathroom: {
     'bubble-bath': [61, 21, 29], 'soft-towels': [30, 54, 12], 'round-mirror': [12.7, 58.9, 11],
@@ -30,6 +37,9 @@ const layouts = {
     'desk-lamp': [51, 45, 12, 3], 'office-plant': [88, 6, 10, 3], 'wall-calendar': [45.5, 62, 7],
     'filing-cabinet': [81, 16, 14], 'work-rug': [29, 3, 46, 0], 'wall-art': [53.5, 66, 11.5],
     'coffee-maker': [84.5, 44, 7, 3],
+    'harvest-garland': [24, 76, 26, 2],
+    'monstera-plant': [24, 18, 13.5, 2], 'hanging-ivy': [25, 62, 11, 2],
+    'desk-succulent': [68.5, 45, 6.5, 3], 'cactus-trio': [8, 63, 12, 3],
   },
 };
 

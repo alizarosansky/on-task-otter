@@ -6,6 +6,7 @@
 const activities = {
   independent: { threshold: 25 },
   partner: { threshold: 50 },
+  group: { threshold: 70 },
 };
 
 /** Bounds on a sound limit, as on Shy Safari's Volume Goal slider. */

@@ -73,15 +73,28 @@ const sitsOn = {
   "rubber-duck": "bubble-bath",
   "desk-lamp": "office-desk",
   "coffee-maker": "filing-cabinet",
+  "desk-succulent": "office-desk",
+  "cactus-trio": "bookcase",
+  "goldfish": "aquarium",
+  "clownfish": "aquarium",
+  "blue-tang": "aquarium",
+  "jellyfish": "aquarium",
+  "seahorse": "aquarium",
 };
 
+const customPricedItems = new Set([
+  "monstera-plant", "hanging-ivy", "desk-succulent", "cactus-trio",
+  "aquarium", "goldfish", "clownfish", "blue-tang", "seahorse", "jellyfish",
+]);
+
 // Each item's name lives in the translations, under "item.<id>".
-const item = (id, _cost, room, symbol, _color, sceneType = "floor") => ({
+const item = (id, _cost, room, symbol, _color, sceneType = "floor", season = null) => ({
   id,
-  cost: priceFor(id, room),
+  cost: season || customPricedItems.has(id) ? _cost : priceFor(id, room),
   room,
   symbol,
   sceneType,
+  season,
   sitsOn: sitsOn[id] ?? null,
   image: artworkFor(id),
   roomImage: artworkFor(id),
@@ -148,6 +161,36 @@ export const houseItems = [
   item("work-rug", 310, "office", "▰", "#d88cbe", "rug"),
   item("wall-art", 315, "office", "🖼️", "#f0b867", "wall"),
   item("coffee-maker", 320, "office", "☕", "#6fa7b0", "surface"),
+  item("monstera-plant", 45, "office", "🪴", "#5b8c5a", "plant"),
+  item("hanging-ivy", 35, "office", "🌿", "#7fae6e", "plant"),
+  item("desk-succulent", 25, "office", "🌵", "#7fae6e", "surface"),
+  item("cactus-trio", 35, "office", "🌵", "#5b8c5a", "surface"),
+
+  // Living room aquarium & collectible sea friends (fish unlock once the aquarium is bought)
+  item("aquarium", 60, "living", "🐠", "#8fd0e0", "furniture"),
+  item("goldfish", 20, "living", "🐟", "#f59e42", "surface"),
+  item("clownfish", 25, "living", "🐠", "#eb753d", "surface"),
+  item("blue-tang", 30, "living", "🐟", "#4a74b8", "surface"),
+  item("seahorse", 35, "living", "🐴", "#f0c259", "surface"),
+  item("jellyfish", 40, "living", "🪼", "#f2a7c0", "surface"),
+
+  // Seasonal Jewish holiday items (toggled on/off by the teacher in Settings)
+  item("menorah", 45, "living", "🕎", "#d8a84a", "surface", "hanukkah"),
+  item("hanukkah-banner", 25, "living", "✡️", "#4a74a8", "wall", "hanukkah"),
+  item("sufganiyot-plate", 30, "kitchen", "🍩", "#d9a066", "surface", "hanukkah"),
+
+  item("seder-plate", 45, "kitchen", "🍽️", "#d8a84a", "surface", "passover"),
+  item("elijah-cup", 30, "kitchen", "🍷", "#c3cfd4", "surface", "passover"),
+  item("afikoman-bag", 25, "living", "🛍️", "#7f9cc0", "floor", "passover"),
+
+  item("cozy-sukkah", 55, "living", "🌿", "#7fae6e", "furniture", "sukkot"),
+  item("harvest-garland", 25, "office", "🍂", "#7fae6e", "wall", "sukkot"),
+
+  item("shabbat-candles", 35, "kitchen", "🕯️", "#cbd4d8", "surface", "shabbat"),
+  item("braided-challah", 30, "kitchen", "🍞", "#d99448", "surface", "shabbat"),
+
+  item("hamantaschen-plate", 30, "kitchen", "🥐", "#e2b068", "surface", "purim-rosh"),
+  item("apples-honey", 30, "kitchen", "🍯", "#e8b44f", "surface", "purim-rosh"),
 ];
 
 /** Whether the piece an item sits on (if any) is already in the room. */

@@ -26,7 +26,7 @@ const TimerCard = ({ timerSettings, session, noise }) => {
   return (
     <>
       <TimerControls timerSettings={timerSettings} showCountdown={showCountdown} hiddenTimerMode={hiddenTimerMode} />
-      {noise.trackSound && !timer.isComplete && <SoundPanel noise={noise} />}
+      {!timer.isComplete && <SoundPanel noise={noise} />}
     </>
   )
 }

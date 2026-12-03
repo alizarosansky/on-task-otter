@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../Icon/Icon";
 import { useTranslation } from "../../i18n";
+import { MAX_SOUND_THRESHOLD, MIN_SOUND_THRESHOLD } from "../../data/activities";
 
 // Saved presets fold into one button, however many there are. The list opens
 // upward, because the bar sits at the bottom of the screen; picking a preset
@@ -163,6 +164,22 @@ const LaunchBar = ({ session, onLaunch }) => {
             { value: "off", label: t("session.off") },
           ]}
         />
+
+        {sound !== "off" && (
+          <div className="launch-group launch-volume-slider">
+            <span className="launch-caption">
+              {t("noise.liveLimit")}: <b>{session.soundThresholds?.[sound] ?? activities[sound]?.threshold ?? 50}%</b>
+            </span>
+            <input
+              type="range"
+              min={MIN_SOUND_THRESHOLD}
+              max={MAX_SOUND_THRESHOLD}
+              aria-label={t("noise.liveLimit")}
+              value={session.soundThresholds?.[sound] ?? activities[sound]?.threshold ?? 50}
+              onChange={(event) => session.setSoundThreshold(sound, Number(event.target.value))}
+            />
+          </div>
+        )}
 
         <Segments
           label={t("session.countdown")}
