@@ -13,12 +13,13 @@ const formatSavedTime = (iso) => {
   }
 };
 
-const formatBackupDate = (dateStr) => {
+const formatBackupTimestamp = (iso) => {
+  if (!iso) return "";
   try {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    const date = new Date(iso);
+    return date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   } catch {
-    return dateStr;
+    return "";
   }
 };
 
@@ -27,8 +28,8 @@ const formatBackupDate = (dateStr) => {
 // worth, and the classroom save file.
 const SettingsSidebar = ({ settings, onClose }) => {
   const { t } = useTranslation();
-  const { isPreviewing, startPreview, stopPreview, starsPerMinute, setStarsPerMinute, sessionMinutes, openSaveFile, openStarAdjustment, localSync, holidayPacks = [], enabledHolidays = [], toggleHoliday } = settings;
-  const [confirmRestoreDate, setConfirmRestoreDate] = useState(null);
+  const { isPreviewing, startPreview, stopPreview, starsPerMinute, setStarsPerMinute, sessionMinutes, openSaveFile, openStarAdjustment, localSync, starBackups = [], restoreFromStarBackup, holidayPacks = [], enabledHolidays = [], toggleHoliday } = settings;
+  const [confirmRestoreId, setConfirmRestoreId] = useState(null);
   const [restoreError, setRestoreError] = useState(null);
 
   useEffect(() => {
@@ -172,36 +173,38 @@ const SettingsSidebar = ({ settings, onClose }) => {
             {t("header.saveClassroom")}
           </button>
 
-          {localSync?.backups?.length > 0 && (
-            <div className="daily-backups">
-              <h4>{t("settings.autoSave.dailyTitle")}</h4>
-              <p className="daily-backups-hint">{t("settings.autoSave.dailyBody")}</p>
+          <div className="daily-backups">
+            <h4>{t("settings.starBackup.title")}</h4>
+            <p className="daily-backups-hint">{t("settings.starBackup.body")}</p>
+            {starBackups.length === 0 ? (
+              <p className="daily-backups-hint">{t("settings.starBackup.empty")}</p>
+            ) : (
               <ul className="daily-backups-list">
-                {localSync.backups.slice(0, 7).map((backup) => (
-                  <li key={backup.date} className="daily-backup-row">
+                {starBackups.slice(0, 8).map((backup) => (
+                  <li key={backup.id} className="daily-backup-row">
                     <div>
-                      <b>{formatBackupDate(backup.date)}</b>
-                      <small>{t("settings.autoSave.backupMeta", { classes: backup.classCount, stars: backup.totalStars })}</small>
+                      <b>{backup.reason}</b>
+                      <small>{backup.className} · {formatBackupTimestamp(backup.timestamp)} · ★ {backup.totalStars}</small>
                     </div>
-                    {confirmRestoreDate === backup.date ? (
+                    {confirmRestoreId === backup.id ? (
                       <div className="daily-backup-confirm">
                         <button
                           type="button"
                           className="outline settings-small-button"
-                          onClick={() => setConfirmRestoreDate(null)}
+                          onClick={() => setConfirmRestoreId(null)}
                         >
                           {t("classes.cancel")}
                         </button>
                         <button
                           type="button"
                           className="primary settings-small-button"
-                          onClick={async () => {
+                          onClick={() => {
                             setRestoreError(null);
                             try {
-                              await localSync.restoreBackup(backup.date);
+                              restoreFromStarBackup(backup.id);
                             } catch {
                               setRestoreError(t("settings.autoSave.restoreFailed"));
-                              setConfirmRestoreDate(null);
+                              setConfirmRestoreId(null);
                             }
                           }}
                         >
@@ -212,7 +215,7 @@ const SettingsSidebar = ({ settings, onClose }) => {
                       <button
                         type="button"
                         className="outline settings-small-button"
-                        onClick={() => setConfirmRestoreDate(backup.date)}
+                        onClick={() => setConfirmRestoreId(backup.id)}
                       >
                         {t("settings.autoSave.restore")}
                       </button>
@@ -220,9 +223,9 @@ const SettingsSidebar = ({ settings, onClose }) => {
                   </li>
                 ))}
               </ul>
-              {restoreError && <p className="help-text" role="alert">{restoreError}</p>}
-            </div>
-          )}
+            )}
+            {restoreError && <p className="help-text" role="alert">{restoreError}</p>}
+          </div>
         </section>
       </aside>
     </div>

@@ -37,6 +37,7 @@ import PrivacyPage from "./pages/PrivacyPage";
 import { useRoute } from "./hooks/useRoute";
 import { useTranslation } from "./i18n";
 import { clearClassroomData, SETTINGS_KEY } from "./utils/storage";
+import { loadStarBackups, recordStarBackup, restoreStarBackup } from "./utils/starBackups";
 
 const Classroom = () => {
   const { t } = useTranslation();
@@ -240,6 +241,8 @@ const Classroom = () => {
   // temporary session state
   const [showComplete, setShowComplete] = useState(false);
   const [lastCompletion, setLastCompletion] = useState(null);
+  const [starBackups, setStarBackups] = useState(loadStarBackups);
+  const pendingBackupRef = useRef(null);
   const [showExportImport, setShowExportImport] = useState(false);
   const [showClearData, setShowClearData] = useState(false);
   const [showClasses, setShowClasses] = useState(false);
@@ -327,6 +330,14 @@ const Classroom = () => {
   const earnedMinutesSoFar = Math.floor(elapsedOnTaskSeconds / 60);
   const earnedStarsSoFar = earnedMinutesSoFar * starsPerMinute;
 
+  const queueStarBackup = (reason, starDelta) => {
+    pendingBackupRef.current = {
+      reason,
+      starDelta,
+      className: classes.currentClass.name || t("classes.unnamed"),
+    };
+  };
+
   const awardSessionStars = (completedMinutes) => {
     const starsEarned = completedMinutes * starsPerMinute;
     const completedSession = {
@@ -336,6 +347,7 @@ const Classroom = () => {
       activity,
       starsEarned,
     };
+    queueStarBackup(t("settings.starBackup.earned", { stars: starsEarned, minutes: completedMinutes }), starsEarned);
     setStars((value) => value + starsEarned);
     setTotalStars((value) => value + starsEarned);
     setCompletedSessions((value) => value + 1);
@@ -397,6 +409,7 @@ const Classroom = () => {
       return;
     }
     if (stars < item.cost) return;
+    queueStarBackup(t("settings.starBackup.bought", { item: t(`accessory.${item.id}`), cost: item.cost }), -item.cost);
     setStars((value) => value - item.cost);
     setUnlocked((items) => [...items, item.id]);
     setEquipped((items) => toggleWorn(items, item.id));
@@ -410,6 +423,7 @@ const Classroom = () => {
   const buyHouseItem = (item) => {
     if (houseItemsOwned.includes(item.id) || !hasSupport(item, houseItemsOwned) || stars < item.cost) return;
 
+    queueStarBackup(t("settings.starBackup.bought", { item: t(`item.${item.id}`), cost: item.cost }), -item.cost);
     setStars((value) => value - item.cost);
     setHouseItemsOwned((items) => [...items, item.id]);
   }
@@ -633,8 +647,21 @@ const Classroom = () => {
     onTaskOtterClasses: classes.classList,
   };
 
-  // Automatically save classroom progress to disk + daily snapshots.
+  // Automatically save classroom progress to disk when running locally.
   const localSync = useLocalDiskSync(classroomData);
+
+  // Save a restorable browser backup right after any star earning or purchase.
+  useEffect(() => {
+    const pending = pendingBackupRef.current;
+    if (!pending) return;
+    pendingBackupRef.current = null;
+    setStarBackups(recordStarBackup({ ...pending, data: classroomData }));
+  }, [classes.classList]);
+
+  const restoreFromStarBackup = (id) => {
+    restoreStarBackup(id);
+    window.location.reload();
+  };
 
   // A session belongs to the class that started it, so switching classes
   // starts the next one fresh.
@@ -673,6 +700,8 @@ const Classroom = () => {
     openSaveFile: () => setShowExportImport(true),
     openStarAdjustment: () => setShowStarAdjustment(true),
     localSync,
+    starBackups,
+    restoreFromStarBackup,
     holidayPacks,
     enabledHolidays,
     toggleHoliday,
@@ -801,7 +830,16 @@ const Classroom = () => {
         <StarAdjustmentModal
           className={classes.currentClass.name || t("classes.unnamed")}
           stars={stars}
-          onAdjust={(change) => setStars((value) => Math.max(0, value + change))}
+          onAdjust={(change) => {
+            if (change === 0) return;
+            queueStarBackup(
+              change > 0
+                ? t("settings.starBackup.added", { stars: change })
+                : t("settings.starBackup.removed", { stars: Math.abs(change) }),
+              change,
+            );
+            setStars((value) => Math.max(0, value + change));
+          }}
           onClose={() => setShowStarAdjustment(false)}
         />
       )}

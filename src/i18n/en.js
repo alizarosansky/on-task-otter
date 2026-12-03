@@ -47,6 +47,13 @@ export const en = {
     "settings.autoSave.restore": "Restore",
     "settings.autoSave.confirmRestore": "Yes, restore",
     "settings.autoSave.restoreFailed": "Could not restore that backup.",
+    "settings.starBackup.title": "Star activity backups",
+    "settings.starBackup.body": "A backup is saved automatically in your browser every time a class earns or spends stars.",
+    "settings.starBackup.empty": "Backups will appear here as soon as a class earns or spends stars.",
+    "settings.starBackup.earned": "Earned ★ {stars} ({minutes} min)",
+    "settings.starBackup.bought": "Bought {item} (−★ {cost})",
+    "settings.starBackup.added": "Added ★ {stars}",
+    "settings.starBackup.removed": "Removed ★ {stars}",
 
     "header.saveClassroom": "Save Classroom Configuration",
     "header.backToClassroom": "← Back to the classroom",
