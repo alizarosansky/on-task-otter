@@ -59,6 +59,7 @@ export const en = {
     "header.backToClassroom": "← Back to the classroom",
 
     "footer.builtBy": "Built by Mrs. Rosansky and Antigravity",
+    "footer.forkedFrom": "Forked from",
     "footer.about": "about",
     "footer.privacy": "privacy",
 

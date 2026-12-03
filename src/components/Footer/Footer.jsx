@@ -8,6 +8,12 @@ const Footer = () => {
       <span className="teacher-dev-credit">
         {t("footer.builtBy")}
       </span>
+      <span className="footer-fork-credit">
+        {t("footer.forkedFrom")}{" "}
+        <a href="https://teacher.dev" target="_blank" rel="noopener noreferrer">
+          teacher.dev
+        </a>
+      </span>
     </footer>
   );
 };
