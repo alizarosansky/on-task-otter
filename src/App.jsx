@@ -31,10 +31,6 @@ import StarAdjustmentModal from "./components/Settings/StarAdjustmentModal";
 import Footer from "./components/Footer/Footer";
 import Icon from "./components/Icon/Icon";
 import LanguagePicker from "./components/Language/LanguagePicker";
-import SupportButton from "./components/Support/SupportButton";
-import AboutPage from "./pages/AboutPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import { useRoute } from "./hooks/useRoute";
 import { useTranslation } from "./i18n";
 import { clearClassroomData, SETTINGS_KEY } from "./utils/storage";
 import { loadStarBackups, recordStarBackup, restoreStarBackup } from "./utils/starBackups";
@@ -874,21 +870,11 @@ const Classroom = () => {
   );
 };
 
-const App = () => {
-  const route = useRoute();
-  const page = route === "/about"
-    ? <AboutPage />
-    : route === "/privacy"
-      ? <PrivacyPage />
-      : <Classroom />;
-
-  return (
-    <>
-      {page}
-      <SupportButton />
-      <LanguagePicker />
-    </>
-  );
-};
+const App = () => (
+  <>
+    <Classroom />
+    <LanguagePicker />
+  </>
+);
 
 export default App;
