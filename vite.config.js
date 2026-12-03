@@ -197,6 +197,7 @@ function cloudflareAnalytics(token) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
+    base: "./",
     plugins: [react(), localClassroomSave(process.cwd()), cloudflareAnalytics(env.CF_BEACON_TOKEN)],
     server: {
       allowedHosts: [".exe.xyz", ".edtechathon.com"],
